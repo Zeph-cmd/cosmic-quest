@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#87CEEB" />
+  <meta name="description" content="Cosmic Quest – Run, jump & slide to collect ancient scrolls of wisdom!" />
+  <title>Cosmic Quest</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- ═══ CrazyGames SDK (loaded only on CG platform; no-op elsewhere) ═══ -->
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+
+  <!-- ═══ Capacitor core (only present when building native app) ═══ -->
+  <!-- <script src="capacitor.js"></script> -->
+  <!-- <script src="capacitor-core.js"></script> -->
+</head>
+<body>
+
+  <!-- ════════ Start Screen ════════ -->
+  <div id="start-screen" class="overlay">
+    <div class="overlay-content start-content">
+      <h1>🚀 Cosmic Quest</h1>
+      <p class="subtitle">Run, jump &amp; slide to collect ancient scrolls!</p>
+      <div class="controls-info">
+        <span><kbd>↑</kbd> / <kbd>Space</kbd> Jump (×2 for double jump)</span>
+        <span><kbd>↓</kbd> Slide</span>
+        <span><kbd>Esc</kbd> Pause</span>
+      </div>
+      <div class="church-links">
+        <p>You can reach us via:</p>
+        <a href="https://www.youtube.com/@ChristCosmopolitan" target="_blank" class="church-link yt-link">📺 Christ Cosmopolitan YouTube</a>
+        <a href="https://christcosmopolitan.org" target="_blank" class="church-link web-link">🌐 christcosmopolitan.org</a>
+      </div>
+      <div class="level-select-box">
+        <p class="level-select-label">Choose Difficulty</p>
+        <div id="start-level-grid" class="level-grid">
+          <button class="level-btn selected" data-level="1">1</button>
+          <button class="level-btn" data-level="2">2</button>
+          <button class="level-btn" data-level="3">3</button>
+          <button class="level-btn" data-level="4">4</button>
+          <button class="level-btn" data-level="5">5</button>
+          <button class="level-btn" data-level="6">6</button>
+          <button class="level-btn" data-level="7">7</button>
+          <button class="level-btn" data-level="8">8</button>
+          <button class="level-btn" data-level="9">9</button>
+        </div>
+      </div>
+      <div id="start-leaderboard" class="leaderboard-section">
+        <h2>🏆 Top Runners</h2>
+        <div id="start-lb-body" class="lb-body"><p class="lb-empty">Loading…</p></div>
+      </div>
+      <button id="start-btn" class="btn pulse-btn">Start Quest</button>
+    </div>
+  </div>
+
+  <!-- ════════ Pause Overlay ════════ -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="overlay-content pause-content">
+      <h1>⏸️ Paused</h1>
+      <p class="subtitle">Take a breather!</p>
+      <button id="resume-btn" class="btn">Resume</button>
+    </div>
+  </div>
+
+  <!-- ════════ Scroll Reading Overlay ════════ -->
+  <div id="scroll-read-overlay" class="overlay hidden">
+    <div class="overlay-content scroll-read-content">
+      <div class="scroll-icon-big">📜</div>
+      <p id="scroll-read-section" class="scroll-section-label"></p>
+      <p id="scroll-read-text" class="scroll-message-text"></p>
+      <p id="scroll-read-verse" class="scroll-verse-ref"></p>
+      <p id="scroll-read-progress" class="scroll-progress-text"></p>
+      <button id="scroll-continue-btn" class="btn">Continue ▶</button>
+    </div>
+  </div>
+
+  <!-- ════════ Scroll Review Overlay ════════ -->
+  <div id="scroll-review-overlay" class="overlay hidden">
+    <div class="overlay-content scroll-review-content">
+      <h1>📜 Collected Scrolls</h1>
+      <p id="review-subtitle" class="subtitle"></p>
+      <div class="scroll-review-card">
+        <p id="review-section" class="scroll-section-label"></p>
+        <p id="review-text" class="scroll-message-text"></p>
+        <p id="review-verse" class="scroll-verse-ref"></p>
+      </div>
+      <p id="review-counter" class="scroll-progress-text"></p>
+      <div class="scroll-review-nav">
+        <button id="review-back-btn" class="btn-secondary">← Back</button>
+        <button id="review-next-btn" class="btn-secondary">Next →</button>
+      </div>
+      <button id="review-done-btn" class="btn" style="display:none;">Done ✓</button>
+    </div>
+  </div>
+
+  <!-- ════════ Game Over Screen ════════ -->
+  <div id="gameover-screen" class="overlay hidden">
+    <div class="overlay-content gameover-content">
+      <h1 id="gameover-title">Quest Over!</h1>
+      <p id="gameover-subtitle" class="subtitle"></p>
+
+      <!-- Taunt popup -->
+      <div id="taunt-popup" class="taunt-popup hidden">
+        <div class="taunt-character" id="taunt-char">🤣👉</div>
+        <p class="taunt-text" id="taunt-text"></p>
+      </div>
+
+      <div class="gameover-stats">
+        <div class="stat-row"><span class="stat-label">Score</span><span class="stat-value" id="final-score-text">0</span></div>
+        <div class="stat-row"><span class="stat-label">Level</span><span class="stat-value" id="final-level-text">1</span></div>
+        <div class="stat-row"><span class="stat-label">Obstacles Cleared</span><span class="stat-value" id="final-cleared-text">0</span></div>
+        <div class="stat-row"><span class="stat-label">Best Combo</span><span class="stat-value" id="final-combo-text">0x</span></div>
+        <div class="stat-row"><span class="stat-label">Scrolls</span><span class="stat-value" id="final-scrolls-text">0</span></div>
+        <div class="stat-row highlight-row"><span class="stat-label">🏆 High Score</span><span class="stat-value" id="highscore-text">0</span></div>
+      </div>
+
+      <!-- Name Input -->
+      <div class="name-input-box">
+        <input type="text" id="player-name" maxlength="20" placeholder="Enter your name" autocomplete="off" />
+        <button id="save-score-btn" class="btn-small">💾 Save</button>
+      </div>
+      <p id="save-status" class="save-status"></p>
+
+      <div id="scroll-messages"></div>
+
+      <!-- Leaderboard -->
+      <div class="leaderboard-section">
+        <h2>🏆 Top 20</h2>
+        <div id="gameover-lb-body" class="lb-body"><p class="lb-empty">Loading…</p></div>
+      </div>
+
+      <!-- Level Select -->
+      <div class="level-select-box">
+        <p class="level-select-label">Next Level</p>
+        <div id="gameover-level-grid" class="level-grid">
+          <button class="level-btn selected" data-level="1">1</button>
+          <button class="level-btn" data-level="2">2</button>
+          <button class="level-btn" data-level="3">3</button>
+          <button class="level-btn" data-level="4">4</button>
+          <button class="level-btn" data-level="5">5</button>
+          <button class="level-btn" data-level="6">6</button>
+          <button class="level-btn" data-level="7">7</button>
+          <button class="level-btn" data-level="8">8</button>
+          <button class="level-btn" data-level="9">9</button>
+        </div>
+      </div>
+
+      <div class="church-links">
+        <p>You can reach us via:</p>
+        <a href="https://www.youtube.com/@ChristCosmopolitan" target="_blank" class="church-link yt-link">📺 Christ Cosmopolitan YouTube</a>
+        <a href="https://christcosmopolitan.org" target="_blank" class="church-link web-link">🌐 christcosmopolitan.org</a>
+      </div>
+
+      <div class="gameover-buttons">
+        <button id="history-btn" class="btn-secondary">📊 History</button>
+        <button id="restart-btn" class="btn pulse-btn">🔄 Try Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ History Modal ════════ -->
+  <div id="history-modal" class="overlay hidden">
+    <div class="overlay-content history-content">
+      <h1>📊 Score History</h1>
+      <p id="history-player-label" class="subtitle"></p>
+      <div id="history-list" class="history-list"></div>
+      <button id="close-history-btn" class="btn">Close</button>
+    </div>
+  </div>
+
+  <!-- ════════ Scroll Popup ════════ -->
+  <div id="scroll-popup" class="scroll-popup hidden">
+    <div class="scroll-popup-inner">
+      <span class="scroll-icon">📜</span>
+      <p id="scroll-popup-text">Scroll collected!</p>
+    </div>
+  </div>
+
+  <!-- ════════ Combo Popup ════════ -->
+  <div id="combo-popup" class="combo-popup hidden">
+    <span id="combo-text">2x COMBO!</span>
+  </div>
+
+  <!-- ════════ HUD ════════ -->
+  <div id="hud">
+    <div id="lives-display">
+      <span class="heart" id="heart1">❤️</span>
+      <span class="heart" id="heart2">❤️</span>
+      <span class="heart" id="heart3">❤️</span>
+    </div>
+    <div id="score-display">Score: <span id="score">0</span></div>
+    <div id="level-display">Lv <span id="level">1</span></div>
+    <div id="combo-hud" class="hidden">🔥 <span id="combo-count">0</span>x</div>
+    <div id="highscore-display">Best: <span id="highscore">0</span></div>
+    <div id="scroll-hud">📜 <span id="scroll-count">0/26</span></div>
+  </div>
+
+  <!-- Pause Button -->
+  <button id="pause-btn" class="pause-btn hidden" title="Pause (Esc)">⏸️</button>
+  <!-- Mid-game Scroll Review (user-initiated) -->
+  <button id="scrolls-btn" class="scrolls-btn hidden" title="Review Collected Scrolls">📜</button>
+
+  <!-- Speed Controls (Level 1 only) -->
+  <div id="speed-controls" class="hidden">
+    <button id="speed-down" class="speed-btn" title="Decrease Speed">🐢 Slower</button>
+    <span id="speed-label">Speed: 3</span>
+    <button id="speed-up" class="speed-btn" title="Increase Speed">Faster 🐇</button>
+  </div>
+
+  <div id="shake-wrapper">
+    <canvas id="game-canvas"></canvas>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
